@@ -132,7 +132,14 @@
       catalogue = normalizeLabels(data); previewOnly = false; lastReadFailed = false; savePublicCache(data);
       var localDraft = production || /(^|\.)example\.invalid$/i.test(new URL(data.policy.url).hostname);
       ['policy', 'footer-policy'].forEach(function (id) { var a = $(id); a.href = localDraft ? '#politique' : data.policy.url; if (localDraft) { a.removeAttribute('target'); a.removeAttribute('rel'); } else { a.target = '_blank'; a.rel = 'noopener noreferrer'; } });
-      $('privacy-version').textContent = production ? 'Version ' + data.policy.version : 'Version proposée TEST : ' + data.policy.version + '. À valider par Tema avant ouverture.'; $('policy-version').textContent = 'Version ' + data.policy.version; $('footer-policy').hidden = false; document.querySelectorAll('.contact-link, .contact-address').forEach(function (a) { a.href = 'mailto:' + data.contact.courriel; if (a.classList.contains('contact-address')) a.textContent = data.contact.courriel; a.hidden = false; }); $('contact').href = 'mailto:' + data.contact.courriel; $('contact').hidden = false;
+      $('privacy-version').textContent = production ? 'Version ' + data.policy.version : 'Version proposée TEST : ' + data.policy.version + '. À valider par Tema avant ouverture.'; $('policy-version').textContent = 'Version ' + data.policy.version; $('footer-policy').hidden = false;
+      if (!production) {
+        document.querySelectorAll('.contact-link, .contact-address, #contact').forEach(function (a) {
+          a.href = 'mailto:' + data.contact.courriel;
+          if (a.classList.contains('contact-address')) a.textContent = data.contact.courriel;
+          a.hidden = false;
+        });
+      }
       return data;
     } finally { clearTimeout(timer); }
   }
