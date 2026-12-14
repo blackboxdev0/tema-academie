@@ -80,6 +80,16 @@
   // Projection explicite : aucun champ de formulaire ou reçu ne rejoint le cache.
   var production = config.environment === 'PRODUCTION';
   var cacheKey = production ? 'tema-public-production-v1:' + config.policyVersion + ':' + config.apiUrl : 'tema-public-v2:' + config.apiUrl;
+  function normalizeLabels(data) {
+    function replace(record, key) {
+      if (typeof record[key] === 'string') record[key] = record[key].replace(/\bMoovApps\b/g, 'Moovapps');
+    }
+    data.softwares.forEach(function (software) { replace(software, 'label'); });
+    data.formations.forEach(function (formation) {
+      ['titre', 'description', 'prerequis', 'contenu', 'resultat', 'duree', 'prix_qualificatif'].forEach(function (key) { replace(formation, key); });
+    });
+    return data;
+  }
   function publicCopy(data) {
     function pick(row, keys) { var out = {}; keys.split(' ').forEach(function (key) { out[key] = row[key]; }); return out; }
     return { schema_version: 1, timezone: 'America/Toronto',
@@ -95,7 +105,7 @@
       if (!saved || saved.version !== 2 || !Number.isFinite(saved.saved) || Date.now() < saved.saved || Date.now() - saved.saved >= 86400000) return null;
       var data = publicCopy(saved.data);
       if (!data.formations.every(function (f) { return typeof f.id === 'string' && typeof f.titre === 'string'; }) || !data.sessions.every(function (r) { return typeof r.start_at === 'string' && Number.isFinite(Date.parse(r.start_at)); })) return null;
-      return data;
+      return normalizeLabels(data);
     } catch (_) { return null; }
   }
   var readingCatalogue = null, queuedCatalogueRead = null;
@@ -119,7 +129,7 @@
       var response = await fetch(config.apiUrl, { cache: 'no-store', credentials: 'omit', redirect: 'follow', signal: controller.signal });
       var data = await response.json();
       if (!response.ok || !data || data.schema_version !== 1 || data.timezone !== 'America/Toronto' || !Array.isArray(data.formations) || !Array.isArray(data.sessions) || !data.policy || !(production ? data.policy.url === '#politique' && data.policy.version === config.policyVersion : /^https:\/\//.test(data.policy.url)) || !data.contact || !/^[^\s@]+@[^\s@]+$/.test(data.contact.courriel)) throw new Error('UNAVAILABLE');
-      catalogue = data; previewOnly = false; lastReadFailed = false; savePublicCache(data);
+      catalogue = normalizeLabels(data); previewOnly = false; lastReadFailed = false; savePublicCache(data);
       var localDraft = production || /(^|\.)example\.invalid$/i.test(new URL(data.policy.url).hostname);
       ['policy', 'footer-policy'].forEach(function (id) { var a = $(id); a.href = localDraft ? '#politique' : data.policy.url; if (localDraft) { a.removeAttribute('target'); a.removeAttribute('rel'); } else { a.target = '_blank'; a.rel = 'noopener noreferrer'; } });
       $('privacy-version').textContent = production ? 'Version ' + data.policy.version : 'Version proposée TEST : ' + data.policy.version + '. À valider par Tema avant ouverture.'; $('policy-version').textContent = 'Version ' + data.policy.version; $('footer-policy').hidden = false; document.querySelectorAll('.contact-link, .contact-address').forEach(function (a) { a.href = 'mailto:' + data.contact.courriel; if (a.classList.contains('contact-address')) a.textContent = data.contact.courriel; a.hidden = false; }); $('contact').href = 'mailto:' + data.contact.courriel; $('contact').hidden = false;
