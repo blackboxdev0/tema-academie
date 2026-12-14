@@ -36,6 +36,11 @@ function fullCatalogue(cat) {
 test('production —24fiches sans dates, textes participants et politique versionnée', async ({ page, baseURL }) => {
   const { external } = await setup(page, baseURL, { catalogue: fullCatalogue });
   await page.goto('/'); await expect(page.locator('#catalogue-status')).toContainText('sur 24 formations');
+  await expect(page.getByRole('heading', { name: 'Formations Divalto, Dimo et Moovapps' })).toBeVisible();
+  await page.getByRole('button', { name: 'Moovapps', exact: true }).click();
+  await expect(page.locator('#formations article')).toHaveCount(2);
+  await expect(page.locator('#formations')).not.toContainText('MoovApps', { ignoreCase: false });
+  await page.getByRole('button', { name: 'Tous', exact: true }).click();
   await expect(page.locator('#formations article')).toHaveCount(6); await expect(page.locator('#formations')).toContainText('Dates à venir');
   await expect(page.locator('#general-calendar')).toContainText('Aucune formation planifiée');
   await expect(page.locator('body')).not.toContainText(/\bTEST\b|\bCOPY\b|inscription fictive/);
