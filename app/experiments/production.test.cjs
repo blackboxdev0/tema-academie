@@ -165,7 +165,7 @@ test('production builds only private target-bound artifacts, with recovery hashe
 
   const html = fs.readFileSync(path.join(result.output, 'site/web/index.html'), 'utf8');
   assert.doesNotMatch(html.replace(/<[^>]*>/g, ''), /\bTEST\b|\bCOPY\b|inscription fictive|Document proposé|validation juridique/i);
-  assert.match(html, /douze mois/); assert.match(html, /temaacademie@gmail.com/); assert.match(html, new RegExp(POLICY_VERSION));
+  assert.match(html, /douze mois/); assert.equal((html.match(/mailto:vente@temasolutions\.ca/g) || []).length, 3); assert.doesNotMatch(html, /temaacademie@gmail\.com/); assert.match(html, new RegExp(POLICY_VERSION));
   assert.equal(fs.statSync(result.output).mode & 0o777, 0o700); assert.equal(fs.statSync(path.join(result.output, 'Code.gs')).mode & 0o777, 0o600);
   assert.equal(fs.existsSync(path.join(result.output, 'site/apps-script')), false);
   const config = {}; vm.runInNewContext(fs.readFileSync(path.join(result.output, 'site/web/config.js'), 'utf8'), { window: config });

@@ -48,7 +48,8 @@ test('production —24fiches sans dates, textes participants et politique versio
   await page.locator('.card-link').first().click(); await expect(page.locator('#detail')).toBeVisible();
   await expect(page.getByRole('button', { name: 'S’inscrire à cette date' })).toHaveCount(0);
   await page.locator('#footer-policy').click(); await expect(page.locator('#privacy')).toBeVisible(); await expect(page.locator('#privacy-version')).toHaveText('Version ' + POLICY_VERSION);
-  await expect(page.locator('#privacy')).toContainText('douze mois'); await expect(page.locator('#privacy-contact')).toHaveText('temaacademie@gmail.com');
+  await expect(page.locator('#privacy')).toContainText('douze mois'); await expect(page.locator('#privacy-contact')).toHaveText('vente@temasolutions.ca');
+  for (const selector of ['.contact-link', '#contact', '#privacy-contact']) await expect(page.locator(selector)).toHaveAttribute('href', 'mailto:vente@temasolutions.ca');
   expect(external).toEqual([]);
 });
 test('production —accord cohérent, confirmation durable et reprise du worker après plafond renouvelable', async ({ page, baseURL }) => {
@@ -76,6 +77,7 @@ test('production —cache de démo isolé et ancienne politique refusée avant i
 });
 test('production —politique accessible dans le candidat privé sans endpoint', async ({ page, baseURL }) => {
   const { external } = await setup(page, baseURL, { noApi: true }); await page.goto('/'); await expect(page.locator('#catalogue-status')).toContainText('indisponibles');
+  for (const selector of ['.contact-link', '#contact', '#privacy-contact']) await expect(page.locator(selector)).toHaveAttribute('href', 'mailto:vente@temasolutions.ca');
   await page.locator('#footer-policy').click(); await expect(page.locator('#privacy')).toBeVisible(); await expect(page.locator('#privacy-version')).toHaveText('Version ' + POLICY_VERSION);
   await page.goBack(); await expect(page.locator('#catalogue')).toBeVisible(); await expect(page.locator('#privacy')).toBeHidden();
   await page.goForward(); await expect(page.locator('#privacy')).toBeVisible(); await expect(page.locator('#catalogue')).toBeHidden();
